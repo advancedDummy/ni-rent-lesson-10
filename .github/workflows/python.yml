@@ -4,6 +4,7 @@ on: [push]
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
