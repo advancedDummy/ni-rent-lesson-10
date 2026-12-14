@@ -142,7 +142,14 @@ class Manager:
     def get_settlement(
         self, apartment_key: str, year: int, month: int
     ) -> ApartmentSettlement | None:
-        """Get the apartment settlement for a given apartment key, year, and month."""
+        """Get the apartment settlement for a given apartment key, year, and month.
+
+        Example:
+        ----
+            >>> manager = Manager(Parameters())
+            >>> manager.get_settlement("apart-polanka", 2025, 1).total_due_pln
+            910.0
+        """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
