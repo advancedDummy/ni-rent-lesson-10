@@ -4,9 +4,10 @@ on: [push]
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
-
+  
 jobs:
   test:
     name: Test with pytest
