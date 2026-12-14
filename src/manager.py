@@ -25,14 +25,33 @@ class Manager:
     """
 
     def __init__(self, parameters: Parameters):
+        """Create a manager and immediately load all data from JSON files.
+
+        Args:
+        ----
+            parameters (Parameters): Paths to the JSON data files and numeric limits.
+
+        Example:
+        ----
+            >>> manager = Manager(Parameters())
+            >>> len(manager.tenants)
+            3
+        """
         self.parameters = parameters
+        """Configuration (paths to data files) used to load the data."""
 
         self.apartments = {}
+        """Apartments by key, e.g. ``apart-polanka`` (`dict[str, Apartment]`)."""
         self.tenants = {}
+        """Tenants by key, e.g. ``tenant-1`` (`dict[str, Tenant]`)."""
         self.transfers = []
+        """All money transfers made by tenants (`list[Transfer]`)."""
         self.bills = []
+        """All bills issued for the apartments (`list[Bill]`)."""
         self.tenants_blacklist = []
+        """Tenants who should not be accepted (`list[TenantBlacklistEntry]`)."""
         self.apartment_events = []
+        """Events reported for apartments, loaded by `load_additional_data`."""
 
         self.load_data()
 
@@ -79,7 +98,33 @@ class Manager:
     def get_apartment_costs(
         self, apartment_key: str, year: int = None, month: int = None
     ) -> float | None:
-        """Calculate the total costs for a given apartment, optionally filtered by year/month."""
+        """Calculate the total costs for a given apartment, optionally filtered by year/month.
+
+        Without ``year`` and ``month`` the whole history is summed; with ``year`` only
+        that year; with both - a single month.
+
+        Args:
+        ----
+            apartment_key (str): Key of the apartment, e.g. ``apart-polanka``.
+            year (int, optional): Settlement year to filter by.
+            month (int, optional): Settlement month (1-12) to filter by.
+
+        Returns:
+        -------
+            float | None: Sum of the bills in PLN, or ``None`` if the apartment does not exist.
+
+        Raises:
+        ------
+            ValueError: If ``month`` is not between 1 and 12.
+
+        Example:
+        ----
+            >>> manager = Manager(Parameters())
+            >>> manager.get_apartment_costs("apart-polanka", year=2025, month=1)
+            910.0
+            >>> manager.get_apartment_costs("unknown-key") is None
+            True
+        """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
         if apartment_key not in self.apartments:
