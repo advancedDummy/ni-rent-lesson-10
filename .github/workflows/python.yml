@@ -4,7 +4,6 @@ on: [push]
 
 permissions:
   contents: read
-  actions: read
   pages: write
   id-token: write
 
@@ -19,7 +18,7 @@ jobs:
     - name: Install UV
       uses: astral-sh/setup-uv@v7
       with:
-        version-file: ".python-version"
+        python-version-file: ".python-version"
 
     - name: Install the project
       run: uv sync --dev
@@ -38,6 +37,9 @@ jobs:
     name: Generate and deploy documentation
     needs: test
     if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-22.04
     environment:
       name: github-pages
@@ -49,7 +51,7 @@ jobs:
     - name: Install UV
       uses: astral-sh/setup-uv@v7
       with:
-        version-file: ".python-version"
+        python-version-file: ".python-version"
 
     - name: Install the project
       run: uv sync --dev
